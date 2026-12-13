@@ -22,8 +22,18 @@ export default function nextConfig(phase: string): NextConfig {
         },
       ],
     },
-    output: 'standalone',
-    transpilePackages: ['motion'],
+    outputFileTracingExcludes: {
+      '*': [
+        'node_modules/typescript/**',
+        'node_modules/eslint/**',
+        'node_modules/eslint-config-next/**',
+        'node_modules/@eslint/**',
+        'node_modules/firebase-tools/**',
+        'node_modules/caniuse-lite/**',
+        'node_modules/@types/**',
+        '.next-dev/**',
+      ],
+    },
     webpack: (config, {dev}) => {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

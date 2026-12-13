@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Outfit, Plus_Jakarta_Sans, Red_Hat_Mono } from 'next/font/google';
+import PopunderGate from '@/components/PopunderGate';
 import './globals.css';
 
 const outfit = Outfit({
@@ -52,17 +53,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`dark ${outfit.variable} ${plusJakarta.variable} ${redHatMono.variable}`}
     >
-      <head>
-        <script
-          data-cfasync="false"
-          async
-          src="https://abscloud.org/1/275ec7d95d93d3df445400a31b3a374b"
-        ></script>
-      </head>
       <body
         suppressHydrationWarning
         className="bg-canvas text-ink font-sans antialiased min-h-screen selection:bg-amber-500/25 selection:text-ink transition-colors duration-200"
       >
+        <PopunderGate />
         {children}
       </body>
     </html>

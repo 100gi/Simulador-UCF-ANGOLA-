@@ -6,6 +6,12 @@ import {
   MANDATORY_DOCUMENTS,
   toLocalIsoDate,
 } from '@/lib/traffic-data';
+import {
+  EXAM_DURATION_SECONDS,
+  EXAM_QUESTION_COUNT,
+  TOTAL_EXAM_QUESTIONS,
+  generateExamBatch,
+} from '@/lib/driving-exam-db';
 
 const CHECKLIST_STORAGE_KEY = 'multacerta_ao_checklist_v1';
 const INFRACTION_DATE_STORAGE_KEY = 'multacerta_ao_infraction_date_v1';
@@ -253,4 +259,154 @@ export function useThemeStore() {
   ) as AppTheme;
 
   return { theme, setTheme: setThemePreference };
+}
+
+// Driving Exam Store (non-repeating 50-question exams from 324,000 pool)
+const DRIVING_EXAM_STORAGE_KEY = 'multacerta_ao_driving_exam_v1';
+
+export type DrivingExamMode = 'exam' | 'study';
+
+export interface ActiveDrivingExam {
+  mode: DrivingExamMode;
+  questionIds: number[];
+  answers: Record<number, number>;
+  flaggedIds: number[];
+  currentIndex: number;
+  secondsLeft: number;
+  finished: boolean;
+  lastScore?: number;
+}
+
+export interface DrivingExamStoreState {
+  seed: number;
+  cursor: number;
+  totalUniqueAnswered: number;
+  completedCount: number;
+  bestScore: number;
+  activeExam: ActiveDrivingExam | null;
+}
+
+const DEFAULT_DRIVING_EXAM_STATE: DrivingExamStoreState = {
+  seed: 0x51a9c3d7,
+  cursor: 0,
+  totalUniqueAnswered: 0,
+  completedCount: 0,
+  bestScore: 0,
+  activeExam: null,
+};
+
+const DEFAULT_DRIVING_EXAM_RAW = JSON.stringify(DEFAULT_DRIVING_EXAM_STATE);
+
+function getDrivingExamRaw(): string {
+  try {
+    return localStorage.getItem(DRIVING_EXAM_STORAGE_KEY) ?? DEFAULT_DRIVING_EXAM_RAW;
+  } catch {
+    return DEFAULT_DRIVING_EXAM_RAW;
+  }
+}
+
+function parseDrivingExamState(raw: string): DrivingExamStoreState {
+  try {
+    const parsed = JSON.parse(raw) as Partial<DrivingExamStoreState>;
+    if (!parsed || typeof parsed !== 'object') return DEFAULT_DRIVING_EXAM_STATE;
+    return {
+      seed:
+        typeof parsed.seed === 'number' && parsed.seed > 0
+          ? parsed.seed >>> 0
+          : DEFAULT_DRIVING_EXAM_STATE.seed,
+      cursor:
+        typeof parsed.cursor === 'number' && parsed.cursor >= 0
+          ? parsed.cursor
+          : 0,
+      totalUniqueAnswered:
+        typeof parsed.totalUniqueAnswered === 'number' &&
+        parsed.totalUniqueAnswered >= 0
+          ? parsed.totalUniqueAnswered
+          : 0,
+      completedCount:
+        typeof parsed.completedCount === 'number' && parsed.completedCount >= 0
+          ? parsed.completedCount
+          : 0,
+      bestScore:
+        typeof parsed.bestScore === 'number' && parsed.bestScore >= 0
+          ? parsed.bestScore
+          : 0,
+      activeExam: parsed.activeExam ?? null,
+    };
+  } catch {
+    return DEFAULT_DRIVING_EXAM_STATE;
+  }
+}
+
+function saveDrivingExamState(next: DrivingExamStoreState) {
+  writeStorageIfChanged(DRIVING_EXAM_STORAGE_KEY, JSON.stringify(next));
+}
+
+function startNewDrivingExam(mode: DrivingExamMode) {
+  const current = parseDrivingExamState(getDrivingExamRaw());
+  // Generate a persistent user seed only on first-ever exam start
+  const hasStartedBefore = current.cursor > 0 || current.activeExam !== null;
+  const seed = hasStartedBefore
+    ? current.seed
+    : (((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) ||
+        0x51a9c3d7);
+
+  const nextCursor =
+    current.cursor + EXAM_QUESTION_COUNT > TOTAL_EXAM_QUESTIONS
+      ? 0
+      : current.cursor;
+  const questionIds = generateExamBatch(
+    nextCursor,
+    seed,
+    EXAM_QUESTION_COUNT
+  );
+
+  saveDrivingExamState({
+    ...current,
+    seed,
+    cursor: nextCursor + EXAM_QUESTION_COUNT,
+    activeExam: {
+      mode,
+      questionIds,
+      answers: {},
+      flaggedIds: [],
+      currentIndex: 0,
+      secondsLeft: EXAM_DURATION_SECONDS,
+      finished: false,
+    },
+  });
+}
+
+function updateActiveDrivingExam(
+  updater: (prev: ActiveDrivingExam, full: DrivingExamStoreState) => DrivingExamStoreState
+) {
+  const current = parseDrivingExamState(getDrivingExamRaw());
+  if (!current.activeExam) return;
+  saveDrivingExamState(updater(current.activeExam, current));
+}
+
+function exitActiveDrivingExam() {
+  const current = parseDrivingExamState(getDrivingExamRaw());
+  if (!current.activeExam) return;
+  saveDrivingExamState({
+    ...current,
+    activeExam: null,
+  });
+}
+
+export function useDrivingExamStore() {
+  const raw = useSyncExternalStore(
+    subscribeToStore,
+    getDrivingExamRaw,
+    () => DEFAULT_DRIVING_EXAM_RAW
+  );
+
+  const state = parseDrivingExamState(raw);
+
+  return {
+    state,
+    startNewExam: startNewDrivingExam,
+    updateActiveExam: updateActiveDrivingExam,
+    exitActiveExam: exitActiveDrivingExam,
+  };
 }

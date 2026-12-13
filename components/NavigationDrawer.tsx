@@ -8,6 +8,7 @@ import {
   Car,
   ChevronRight,
   ClipboardCheck,
+  GraduationCap,
   Landmark,
   LayoutGrid,
   Moon,
@@ -28,6 +29,7 @@ export type SidebarThemeId =
 
 export type DrawerActionId =
   | SidebarThemeId
+  | 'exame'
   | 'painel'
   | 'documentos'
   | 'direitos'
@@ -60,7 +62,7 @@ export function NavigationDrawer({
   }, [open, onClose]);
 
   const primaryItems: {
-    id: SidebarThemeId;
+    id: DrawerActionId;
     title: string;
     subtitle: string;
     icon: typeof Calculator;
@@ -76,6 +78,12 @@ export function NavigationDrawer({
       title: 'Multas de Trânsito',
       subtitle: 'Lista oficial do Código de Estrada',
       icon: Car,
+    },
+    {
+      id: 'exame',
+      title: 'Teste de Condução',
+      subtitle: '50 perguntas inéditas · +324 mil na base',
+      icon: GraduationCap,
     },
     {
       id: 'notariado',

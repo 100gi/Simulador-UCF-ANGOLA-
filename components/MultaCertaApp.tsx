@@ -9,6 +9,7 @@ import {
   Calculator,
   CalendarClock,
   ClipboardCheck,
+  GraduationCap,
   Menu,
   Moon,
   Scale,
@@ -41,8 +42,9 @@ import {
 } from '@/components/NavigationDrawer';
 import { AboutLegalPage, UcfConfigPage } from '@/components/ThemePages';
 import Regra48HorasBlogPage from '@/components/Regra48HorasBlogPage';
+import DrivingExamView from '@/components/DrivingExamView';
 
-export type WorkspaceTab = 'documentos' | 'simulador' | 'direitos';
+export type WorkspaceTab = 'documentos' | 'simulador' | 'direitos' | 'exame';
 export type SinglePageId = SidebarThemeId | 'blog_48h';
 
 const WORKSPACE_TABS: {
@@ -68,6 +70,12 @@ const WORKSPACE_TABS: {
     label: 'Direitos na Via',
     shortLabel: 'Direitos',
     icon: Scale,
+  },
+  {
+    id: 'exame',
+    label: 'Teste de Condução',
+    shortLabel: 'Teste',
+    icon: GraduationCap,
   },
 ];
 
@@ -200,6 +208,9 @@ export default function MultaCertaApp() {
     } else if (action === 'direitos') {
       switchTab('direitos');
       scrollPageTop();
+    } else if (action === 'exame') {
+      switchTab('exame');
+      scrollPageTop();
     }
   }
 
@@ -209,7 +220,9 @@ export default function MultaCertaApp() {
       ? 'documentos'
       : activeTab === 'direitos'
         ? 'direitos'
-        : 'painel';
+        : activeTab === 'exame'
+          ? 'exame'
+          : 'painel';
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink relative overflow-x-clip">
@@ -527,6 +540,8 @@ export default function MultaCertaApp() {
                           'Cálculo exato em UCF e Kwanzas.'}
                         {activeTab === 'direitos' &&
                           'Os seus direitos em qualquer Operação Stop.'}
+                        {activeTab === 'exame' &&
+                          'Teste oficial de condução com 50 perguntas inéditas.'}
                       </h1>
                       <p className="text-sm text-slate-300 text-pretty leading-relaxed max-w-xl">
                         {activeTab === 'documentos' &&
@@ -535,6 +550,8 @@ export default function MultaCertaApp() {
                           'Calcule multas do Código de Estrada, emolumentos de Registos e Notariado ou converta diretamente UCF ↔ Kwanzas.'}
                         {activeTab === 'direitos' &&
                           'Procedimentos legais, regra das 48 horas, contestação de autos e contactos de emergência rodoviária.'}
+                        {activeTab === 'exame' &&
+                          'Banco com mais de 324.000 perguntas ilustradas do Código de Estrada. Cada exame sorteia 50 questões sem repetições.'}
                       </p>
                     </div>
 
@@ -542,7 +559,7 @@ export default function MultaCertaApp() {
                     <div
                       role="tablist"
                       aria-label="Módulos MultaCerta AO"
-                      className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 max-w-2xl"
+                      className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 max-w-3xl"
                     >
                       {WORKSPACE_TABS.map((tab) => {
                         const Icon = tab.icon;
@@ -760,6 +777,7 @@ export default function MultaCertaApp() {
                       onOpenRule48Blog={() => openSinglePage('blog_48h')}
                     />
                   )}
+                  {activeTab === 'exame' && <DrivingExamView />}
                 </motion.div>
               </AnimatePresence>
             </motion.div>
