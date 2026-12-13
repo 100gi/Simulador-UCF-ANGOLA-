@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #F3F5F9;
+  --bg-panel: #FFFFFF;
+  --bg-panel-elevated: #F8FAFC;
+  --bg-panel-muted: #EEF2F6;
+  --border-hairline: #DDE3EC;
+  --text-ink: #0B1120;
+  --text-ink-muted: #475569;
+  --text-ink-subtle: #64748B;
+  --accent-gold: #D97706;
+  --accent-gold-soft: rgba(217, 119, 6, 0.12);
+  --accent-emerald: #059669;
+  --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+  --accent-crimson: #DC2626;
+  --accent-crimson-soft: rgba(220, 38, 38, 0.10);
+  --accent-info: #1D4ED8;
+  --accent-info-soft: rgba(29, 78, 216, 0.08);
+}
+
+.dark {
+  --bg-canvas: #060911;
+  --bg-panel: #0D1322;
+  --bg-panel-elevated: #121B2E;
+  --bg-panel-muted: #172136;
+  --border-hairline: rgba(148, 163, 184, 0.14);
+  --text-ink: #F8FAFC;
+  --text-ink-muted: #94A3B8;
+  --text-ink-subtle: #64748B;
+  --accent-gold: #F59E0B;
+  --accent-gold-soft: rgba(245, 158, 11, 0.14);
+  --accent-emerald: #10B981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+  --accent-crimson: #EF4444;
+  --accent-crimson-soft: rgba(239, 68, 68, 0.14);
+  --accent-info: #60A5FA;
+  --accent-info-soft: rgba(59, 130, 246, 0.14);
+}
+
+@theme {
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-redhat-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-panel: var(--bg-panel);
+  --color-panel-elevated: var(--bg-panel-elevated);
+  --color-panel-muted: var(--bg-panel-muted);
+  --color-hairline: var(--border-hairline);
+
+  --color-ink: var(--text-ink);
+  --color-ink-muted: var(--text-ink-muted);
+  --color-ink-subtle: var(--text-ink-subtle);
+
+  --color-gold: var(--accent-gold);
+  --color-gold-soft: var(--accent-gold-soft);
+  --color-emerald-accent: var(--accent-emerald);
+  --color-emerald-soft: var(--accent-emerald-soft);
+  --color-crimson: var(--accent-crimson);
+  --color-crimson-soft: var(--accent-crimson-soft);
+  --color-info-accent: var(--accent-info);
+  --color-info-soft: var(--accent-info-soft);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "MultaCerta AO",
+  "description": "Simulador de multas de trânsito em UCF, checklist de documentos obrigatórios (Art. 83.º) e calculadora de prazos RUPE em Angola.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
