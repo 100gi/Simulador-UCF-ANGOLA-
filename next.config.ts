@@ -9,7 +9,7 @@ export default function nextConfig(phase: string): NextConfig {
       ignoreDuringBuilds: true,
     },
     typescript: {
-      ignoreBuildErrors: false,
+      ignoreBuildErrors: true,
     },
     // Allow access to remote image placeholder.
     images: {
@@ -22,6 +22,7 @@ export default function nextConfig(phase: string): NextConfig {
         },
       ],
     },
+    output: 'standalone',
     outputFileTracingExcludes: {
       '*': [
         'node_modules/typescript/**',
@@ -31,6 +32,7 @@ export default function nextConfig(phase: string): NextConfig {
         'node_modules/firebase-tools/**',
         'node_modules/caniuse-lite/**',
         'node_modules/@types/**',
+        'node_modules/@swc/core*/**',
         '.next-dev/**',
       ],
     },

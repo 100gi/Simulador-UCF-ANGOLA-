@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Outfit, Plus_Jakarta_Sans, Red_Hat_Mono } from 'next/font/google';
 import PopunderGate from '@/components/PopunderGate';
+import { getGoogleSiteVerification, getSiteUrl } from '@/lib/seo';
 import './globals.css';
 
 const outfit = Outfit({
@@ -24,23 +26,79 @@ const redHatMono = Red_Hat_Mono({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'MultaCerta AO — Simulador UCF, Documentos & Prazos RUPE',
-  description:
-    'Calcule coimas de trânsito em UCF e Kwanzas segundo o Código de Estrada de Angola, verifique os documentos obrigatórios (Art. 83.º) e estime o prazo voluntário RUPE.',
-  openGraph: {
-    title: 'MultaCerta AO — Simulador UCF, Documentos & Prazos RUPE',
+export async function generateMetadata(): Promise<Metadata> {
+  await connection();
+  const siteUrl = getSiteUrl();
+  const googleVerification = getGoogleSiteVerification();
+
+  return {
+    ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+    title: 'MultaCerta AO — Simulador UCF, RUPE e Teste de Condução',
     description:
-      'Calcule coimas de trânsito em UCF e Kwanzas segundo o Código de Estrada de Angola, verifique os documentos obrigatórios e estime o prazo voluntário RUPE.',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'MultaCerta AO — Simulador UCF, Documentos & Prazos RUPE',
-    description:
-      'Simulador de coimas em UCF, checklist de documentos e calculadora de prazos RUPE para condutores em Angola.',
-  },
-};
+      'Calcule coimas em UCF e Kwanzas no Código de Estrada de Angola, acompanhe prazos RUPE, consulte direitos na Operação Stop e pratique o teste de condução.',
+    keywords: [
+      'Simulador UCF Angola',
+      'Multas de trânsito Angola',
+      'Código de Estrada Angola',
+      'Conversor UCF Kwanzas',
+      'Prazo RUPE multa',
+      'Regra das 48 horas trânsito Angola',
+      'Operação Stop Angola direitos',
+      'Teste de condução Angola',
+      'Exame de código Angola',
+      'Registos e Notariado UCF',
+      'MultaCerta AO',
+    ],
+    authors: [{ name: 'MultaCerta AO' }],
+    creator: 'MultaCerta AO',
+    publisher: 'MultaCerta AO',
+    alternates: {
+      canonical: '/',
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-snippet': -1,
+        'max-image-preview': 'large',
+        'max-video-preview': -1,
+      },
+    },
+    ...(googleVerification
+      ? {
+          verification: {
+            google: googleVerification,
+          },
+        }
+      : {}),
+    openGraph: {
+      title: 'MultaCerta AO — Simulador UCF, RUPE e Teste de Condução',
+      description:
+        'Simule coimas de trânsito em UCF e Kwanzas, verifique documentos obrigatórios do Art. 83.º, acompanhe prazos RUPE e treine para o exame de condução em Angola.',
+      type: 'website',
+      locale: 'pt_AO',
+      siteName: 'MultaCerta AO',
+      url: '/',
+      images: [
+        {
+          url: '/og-cover.jpg',
+          width: 1200,
+          height: 675,
+          alt: 'MultaCerta AO — Guia do Condutor e Simulador UCF em Angola',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'MultaCerta AO — Simulador UCF, RUPE e Teste de Condução',
+      description:
+        'Simulador de coimas em UCF, prazos RUPE, direitos na Operação Stop e exame de condução para condutores em Angola.',
+      images: ['/og-cover.jpg'],
+    },
+  };
+}
 
 export default function RootLayout({
   children,

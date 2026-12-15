@@ -1034,12 +1034,9 @@ export default function DrivingExamView() {
                   className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10"
                 />
 
-                <div className="absolute inset-x-0 top-0 p-3.5 sm:p-4 flex items-center justify-between gap-2 text-xs text-slate-200">
+                <div className="absolute inset-x-0 top-0 p-3.5 sm:p-4 flex items-center justify-start gap-2 text-xs text-slate-200">
                   <span className="font-mono font-bold text-amber-300 drop-shadow">
                     {currentQuestion.legalRef}
-                  </span>
-                  <span className="font-mono font-semibold text-slate-200 tabular-nums drop-shadow">
-                    Sem repetição · Base {formatNumberSpaced(TOTAL_EXAM_QUESTIONS)}
                   </span>
                 </div>
 
